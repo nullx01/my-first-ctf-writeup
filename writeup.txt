@@ -1,0 +1,135 @@
+`strings file.Compiled` print this:
+```null@null:~$ strings file.Compiled
+/lib64/ld-linux-x86-64.so.2
+jKUhR
+__cxa_finalize
+__libc_start_main
+strcmp
+stdout
+__isoc99_scanf
+fwrite
+printf
+libc.so.6
+GLIBC_2.7
+GLIBC_2.2.5
+GLIBC_2.34
+_ITM_deregisterTMCloneTable
+__gmon_start__
+_ITM_registerTMCloneTable
+PTE1
+u+UH
+StringsIH
+sForNoobH
+Password:
+DoYouEven%sCTF
+__dso_handle
+_init
+Correct!
+Try again!
+;*3$"
+GCC: (Debian 11.3.0-5) 11.3.0
+Scrt1.o
+__abi_tag
+crtstuff.c
+deregister_tm_clones
+__do_global_dtors_aux
+completed.0
+__do_global_dtors_aux_fini_array_entry
+frame_dummy
+__frame_dummy_init_array_entry
+zzz.c
+__FRAME_END__
+_DYNAMIC
+__GNU_EH_FRAME_HDR
+_GLOBAL_OFFSET_TABLE_
+__libc_start_main@GLIBC_2.34
+_ITM_deregisterTMCloneTable
+stdout@GLIBC_2.2.5
+_edata
+_fini
+printf@GLIBC_2.2.5
+__data_start
+strcmp@GLIBC_2.2.5
+__gmon_start__
+__dso_handle
+_IO_stdin_used
+_end
+__bss_start
+main
+__isoc99_scanf@GLIBC_2.7
+fwrite@GLIBC_2.2.5
+__TMC_END__
+_ITM_registerTMCloneTable
+__cxa_finalize@GLIBC_2.2.5
+_init
+.symtab
+.strtab
+.shstrtab
+.interp
+.note.gnu.property
+.note.gnu.build-id
+.note.ABI-tag
+.gnu.hash
+.dynsym
+.dynstr
+.gnu.version
+.gnu.version_r
+.rela.dyn
+.rela.plt
+.init
+.plt.got
+.text
+.fini
+.rodata
+.eh_frame_hdr
+.eh_frame
+.init_array
+.fini_array
+.dynamic
+.got.plt
+.data
+.bss
+.comment
+```
+so i had to put it in ghidra and see whats inside it
+decompiler tab:
+```
+undefined8 main(void)
+
+{
+  int iVar1;
+  char local_28 [32];
+
+  fwrite("Password: ",1,10,stdout);
+  isoc99_scanf("DoYouEven%sCTF",local_28);
+  iVar1 = strcmp(local_28,"dso_handle");
+  if ((-1 < iVar1) && (iVar1 = strcmp(local_28,"_dso_handle"), iVar1 < 1)) {
+    printf("Try again!");
+    return 0;
+  }
+  iVar1 = strcmp(local_28,"init");
+  if (iVar1 == 0) {
+    printf("Correct!");
+  }
+  else {
+    printf("Try again!");
+  }
+  return 0;
+}
+```
+the solve and explanation was pretty easy (the password is in the end so i dont accidentally spoil it)
+explanation:
+`isoc99_scanf("DoYouEven%sCTF",local_28);`
+this part scans the input, if its DoYouEvenSee then the string which is called local_28
+`  iVar1 = strcmp(local_28,"init");`
+then it compares local_28 which was the var that has the hidden string with "init"
+where did the _ come from?
+`  if ((-1 < iVar1) && (iVar1 = strcmp(local_28,"_dso_handle"), iVar1 < 1)) {`
+here you see it says "_dso_handle"
+before it, it was
+`  iVar1 = strcmp(local_28,"dso_handle");`
+dso_handle
+thats where the _ came from
+the password is
+DoYouEven_init
+Credits: Zy10x1, Null\x00
